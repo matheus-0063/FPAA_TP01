@@ -1,0 +1,12 @@
+\section{Introdução}
+\label{sec:introducao}
+
+A conectividade dinâmica é um problema recorrente em computação. Sempre que precisamos acompanhar a formação de grupos ao longo do tempo, como em redes de comunicação, segmentação de imagens, agrupamento de dados ou análise de grafos, torna-se necessário responder rapidamente se dois elementos pertencem ao mesmo componente e, quando necessário, fundir componentes distintos. Nesse contexto, a estrutura \textit{Disjoint Set Union} (DSU), também conhecida como \textit{Union-Find}, oferece uma solução compacta e eficiente para as operações \textit{find} e \textit{union} \cite{cormen2022,tarjan1975}.
+
+Embora a ideia básica da DSU seja simples, a forma como suas árvores internas são organizadas influencia diretamente o custo das operações. Uma implementação ingênua pode degradar para cadeias longas e, consequentemente, produzir consultas lineares no pior caso. Em contraste, heurísticas clássicas como \textit{union by rank} e \textit{path compression} reduzem a altura dessas árvores e melhoram substancialmente o comportamento assintótico e o desempenho observado na prática \cite{tarjan1975}.
+
+Neste trabalho, a DSU foi analisada no contexto do algoritmo de Kruskal, um método guloso para obtenção de árvores geradoras mínimas em grafos ponderados \cite{kruskal1956}. A escolha é natural, pois Kruskal depende diretamente da identificação eficiente de componentes conectados para decidir se uma aresta pode ser adicionada sem formar ciclos. Assim, pequenas diferenças na implementação da DSU tendem a se refletir de forma clara no custo total do algoritmo.
+
+O objetivo deste artigo é comparar experimentalmente três variantes da estrutura: uma versão ingênua, uma versão com \textit{union by rank} e uma versão baseada na formulação clássica de Tarjan, que combina \textit{union by rank} com \textit{path compression}. A avaliação considera tempo de execução, número de operações fundamentais e quantidade de acessos às estruturas internas, em grafos conexos e desconexos com diferentes tamanhos.
+
+Além da comparação quantitativa, o artigo também descreve as decisões de modularização adotadas no projeto e discute como a organização do código favoreceu a extensibilidade da solução e a repetição controlada dos testes. Com isso, busca-se relacionar teoria, implementação e evidência experimental, mostrando de maneira concreta por que a escolha adequada de estruturas de dados é decisiva no projeto de algoritmos.

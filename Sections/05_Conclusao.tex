@@ -1,0 +1,10 @@
+\section{Conclusão}
+\label{sec:conclusao}
+
+Este trabalho investigou como diferentes níveis de otimização na estrutura \textit{Disjoint Set Union} afetam o desempenho do algoritmo de Kruskal. A comparação entre as três variantes implementadas mostrou que a escolha da estrutura de dados tem impacto direto e mensurável tanto no tempo de execução quanto na quantidade de acessos às estruturas internas.
+
+Os resultados experimentais indicaram que a versão ingênua perde eficiência rapidamente à medida que o tamanho das instâncias cresce, confirmando a limitação esperada para implementações sem heurísticas de balanceamento. A versão com \textit{union by rank} já apresentou melhora significativa, enquanto a abordagem de Tarjan se destacou por oferecer o comportamento mais consistente nas maiores entradas, especialmente em grafos conexos.
+
+Do ponto de vista conceitual, a análise reforça uma lição importante de projeto de algoritmos: a corretude por si só não basta. Em problemas que executam grande volume de operações sobre estruturas dinâmicas, escolhas aparentemente locais, como a política de união entre componentes, alteram drasticamente o custo acumulado da solução. Nesse sentido, a DSU é um exemplo claro de como resultados teóricos de complexidade se traduzem em ganhos concretos de desempenho.
+
+Como continuidade natural deste estudo, seria interessante ampliar os testes com grafos mais densos, incluir distribuições de peso diferentes e avaliar o impacto de outras estratégias de geração de instâncias, inclusive casos artificiais mais adversos. Ainda assim, mesmo no conjunto de testes adotado, a evidência experimental já é suficiente para mostrar que o uso combinado de \textit{union by rank} e \textit{path compression} representa a melhor escolha entre as variantes implementadas.

@@ -1,0 +1,89 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Template adaptado para o Trabalho Prático de FPAA no padrão SBC
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage{float}
+\usepackage[brazil]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[inline]{enumitem}
+\usepackage{tcolorbox}
+\usepackage{xcolor}
+\usepackage{listings}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+\definecolor{verde}{rgb}{0.25,0.5,0.35}
+\definecolor{jpurple}{rgb}{0.5,0,0.35}
+
+\lstset{
+    language=Java,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{jpurple}\bfseries,
+    stringstyle=\color{red},
+    commentstyle=\color{verde},
+    morecomment=[s][\color{blue}]{/**}{*/},
+    extendedchars=true,
+    showspaces=false,
+    showstringspaces=false,
+    numbers=left,
+    numberstyle=\tiny,
+    breaklines=true,
+    backgroundcolor=\color{white!10},
+    breakautoindent=true,
+    captionpos=b,
+    xleftmargin=0pt,
+    tabsize=2
+}
+
+\sloppy
+
+\title{Análise Experimental de Implementações de Disjoint Set Union no Algoritmo de Kruskal}
+
+\author{Matheus Fernandes de Oliveira\inst{1}, Vitor Hugo Dutra Marinho\inst{1},\\
+Caio Victor Kodato Teixeira\inst{1}, Víctor Gabriel Cruz Pereira\inst{1}}
+
+\address{Pontifícia Universidade Católica de Minas Gerais (PUC Minas)\\
+Curso de Engenharia de Software -- Disciplina de Fundamentos de Projeto e Análise de Algoritmos\\
+Belo Horizonte -- MG -- Brasil\\
+\email{matheus.fer.0063@gmail.com, vitorhdmarinho@gmail.com,\\
+caio.kodato@sga.pucminas.br, victorgabrielcruzpereira21@gmail.com}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper presents an experimental analysis of three Disjoint Set Union implementations applied to Kruskal's algorithm: a naive version, a version with union by rank, and a version combining union by rank with path compression. The study compares execution time and memory accesses for connected and disconnected sparse graphs with up to 10{,}000 vertices. The results show that structural heuristics substantially reduce practical cost, especially in larger instances, and confirm that Tarjan's approach offers the best asymptotic behavior while maintaining competitive runtime in the tested scenarios.
+\end{abstract}
+
+\begin{resumo}
+Este artigo apresenta uma análise experimental de três implementações da estrutura Disjoint Set Union aplicadas ao algoritmo de Kruskal: uma versão ingênua, uma versão com \textit{union by rank} e uma versão que combina \textit{union by rank} com \textit{path compression}. O estudo compara tempo de execução e acessos à memória em grafos esparsos conexos e desconexos com até 10.000 vértices. Os resultados mostram que o uso de heurísticas estruturais reduz de forma significativa o custo prático da solução, sobretudo nas maiores instâncias, e confirmam que a abordagem de Tarjan preserva o melhor comportamento assintótico com desempenho competitivo nos cenários testados.
+\end{resumo}
+
+\begin{tcolorbox}
+\footnotesize
+\textbf{Observação final de revisão} \\
+Antes da submissão, ainda vale apenas confirmar se o professor exige identificação adicional da turma, matrícula dos integrantes ou data explícita na primeira página. O restante do artigo já foi ajustado para o formato de trabalho em grupo e para os artefatos disponíveis em \texttt{Code/dados}.
+\end{tcolorbox}
+
+\input{Sections/01_Introducao}
+\input{Sections/02_Fundamentacao_Teorica}
+\input{Sections/03_Metodologia}
+\input{Sections/04_Resultados_Discussao}
+\input{Sections/05_Conclusao}
+
+\bibliographystyle{sbc}
+\bibliography{sbc-template}
+
+\appendix
+\section*{Apêndice}
+\input{Sections/Apendice}
+
+\end{document}

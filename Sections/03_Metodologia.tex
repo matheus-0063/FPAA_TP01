@@ -1,0 +1,54 @@
+\section{Metodologia}
+\label{sec:metodologia}
+
+\subsection{Estrutura do projeto e modularização}
+
+O projeto foi implementado em Java e organizado em módulos com responsabilidades bem definidas. O pacote \texttt{modelos} concentra as abstrações de domínio, representando grafos e arestas. O pacote \texttt{nucleo} contém a hierarquia da DSU, com uma classe abstrata base e três implementações concretas. O pacote \texttt{algoritmos} reúne o algoritmo de Kruskal, enquanto \texttt{utilitarios} centraliza a geração de grafos e a coleta de métricas. Por fim, a classe \texttt{Principal} coordena os experimentos, define os parâmetros de teste e exporta os resultados.
+
+Essa modularização foi adotada por três razões principais. Primeiro, ela reduz o acoplamento entre a lógica do algoritmo de Kruskal e os detalhes internos das implementações da DSU, permitindo trocar a variante utilizada por simples injeção de dependência. Segundo, facilita a repetição dos experimentos, pois a geração das instâncias e a instrumentação das métricas ficam encapsuladas em componentes específicos. Terceiro, melhora a extensibilidade: novas variantes de DSU podem ser adicionadas sem reescrever o restante da infraestrutura experimental.
+
+\subsection{Implementações comparadas}
+
+Foram avaliadas três implementações da estrutura \textit{Disjoint Set Union}, conforme exigido no enunciado:
+
+\begin{enumerate}
+\item \textbf{DSU ingênua}: utiliza apenas o vetor de pais, sem heurísticas de balanceamento e sem compressão de caminho. O representante é encontrado por subida iterativa até a raiz.
+\item \textbf{DSU com \textit{union by rank}}: mantém, além do vetor de pais, um vetor de postos para anexar a árvore de menor altura à de maior altura, reduzindo a profundidade média dos caminhos.
+\item \textbf{DSU de Tarjan}: combina \textit{union by rank} com compressão de caminho, atualizando os ponteiros ao representante durante as operações de busca.
+\end{enumerate}
+
+As três variantes compartilham a mesma interface abstrata, o que garante que a comparação permaneça justa do ponto de vista arquitetural. O algoritmo de Kruskal recebe uma implementação de DSU como parâmetro, o que evita duplicação de código e mantém o experimento centrado na estrutura de dados analisada.
+
+\subsection{Cenários de teste}
+
+Os experimentos utilizaram grafos ponderados com pesos inteiros aleatórios no intervalo de 1 a 100. Foram considerados seis tamanhos de entrada: $n \in \{100, 500, 1000, 2000, 5000, 10000\}$. Para cada valor de $n$, o número de arestas foi definido por $m = 5n$, respeitando o limite máximo de um grafo simples. Essa escolha produz grafos esparsos, adequados ao uso clássico de Kruskal.
+
+Dois tipos de instância foram gerados. No caso \textbf{conexo}, o gerador cria inicialmente uma árvore aleatória para garantir conectividade e, em seguida, adiciona arestas extras sem repetição. No caso \textbf{desconexo}, os vértices são divididos em dois grupos, e as arestas são geradas apenas dentro de cada grupo, impedindo a existência de um único componente global. Assim, nesse segundo cenário, o custo calculado por Kruskal deve ser interpretado como custo da floresta geradora mínima.
+
+Para garantir reprodutibilidade, o gerador foi inicializado com semente fixa 42. Cada combinação de tipo de grafo, tamanho da entrada e variante de DSU foi executada três vezes. As instâncias geradas foram gravadas em \texttt{Code/dados/entradas/}, e os resultados agregados foram registrados em \texttt{Code/dados/resultados/experimento.csv}.
+
+Além do experimento principal acoplado ao algoritmo de Kruskal, o grupo também incluiu um \textbf{microexperimento controlado}, registrado em \texttt{Code/dados/resultados/experimento\_micro.csv}. Nesse cenário, foi construída artificialmente uma cadeia por meio de uniões sucessivas e, em seguida, a operação \textit{find(0)} foi repetida várias vezes. O objetivo dessa etapa complementar foi isolar o custo da estrutura DSU sem a interferência da ordenação de arestas ou de outros componentes do algoritmo de Kruskal, tornando mais visível o efeito das heurísticas de balanceamento e compressão.
+
+\subsection{Métricas coletadas}
+
+O experimento mediu três grupos de informações. O primeiro foi o \textbf{tempo de execução}, obtido com \texttt{System.nanoTime()} e reportado em nanossegundos e milissegundos. O segundo foi a quantidade de \textbf{operações lógicas} executadas pela DSU, em particular o número de chamadas a \textit{find} e \textit{union}. O terceiro foi o número de \textbf{acessos às estruturas internas}, contabilizando leituras e escritas nos vetores \texttt{pai} e \texttt{rank}.
+
+É importante destacar que o tempo medido corresponde à execução completa da rotina experimental de Kruskal para cada variante, incluindo a reinicialização da DSU e a ordenação das arestas. Já os acessos à memória foram instrumentados apenas no núcleo da estrutura DSU. Essa distinção é relevante, pois permite analisar separadamente o custo global observado e o comportamento interno de cada implementação.
+
+Como produto adicional da análise, o diretório \texttt{Code/dados/resultados/graficos/} passou a concentrar as figuras geradas a partir dos arquivos CSV. Essa organização separa o experimento principal (\texttt{graficos/kruskal/}) do microexperimento (\texttt{graficos/micro/}), facilitando tanto a leitura do relatório quanto a conferência manual dos resultados.
+
+\subsection{Ambiente experimental}
+
+Os testes foram conduzidos em um MacBook Pro com chip Apple M4, 10 núcleos de CPU e 16 GB de memória RAM, executando macOS 26.3.1. O código foi compilado e validado com OpenJDK 24.0.1. A compilação local do conjunto principal de classes foi realizada com o comando \texttt{javac}, e a execução ocorreu com a configuração padrão da JVM, sem uso de \textit{flags} adicionais de otimização. Também não foram empregadas bibliotecas externas para a lógica central da DSU, em conformidade com as restrições do trabalho.
+
+\subsection{Trecho representativo da implementação}
+
+O Código~\ref{lst:tarjan-find} mostra a operação \textit{find} da versão de Tarjan, em que a compressão de caminho é aplicada diretamente durante a recursão. Esse trecho resume a principal diferença entre a variante mais otimizada e as demais versões avaliadas.
+
+\lstinputlisting[
+    language=Java,
+    firstline=7,
+    lastline=18,
+    caption={Implementação de \textit{find} com compressão de caminho em \texttt{DSUTarjan}.},
+    label={lst:tarjan-find}
+]{Code/src/nucleo/DSUTarjan.java}

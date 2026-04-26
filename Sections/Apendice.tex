@@ -1,0 +1,33 @@
+\section{Organização dos arquivos do experimento}
+\label{apendice:organizacao}
+
+O projeto entregue foi organizado de forma a separar claramente código-fonte, entradas e saídas experimentais. A estrutura principal pode ser resumida da seguinte forma:
+
+\begin{lstlisting}[caption={Estrutura resumida do projeto experimental.}]
+Code/
+|-- src/
+|   |-- Principal.java
+|   |-- algoritmos/
+|   |   `-- AlgoritmoKruskal.java
+|   |-- modelos/
+|   |   |-- Aresta.java
+|   |   `-- Grafo.java
+|   |-- nucleo/
+|   |   |-- DSU.java
+|   |   |-- DSUNaive.java
+|   |   |-- DSURank.java
+|   |   `-- DSUTarjan.java
+|   `-- utilitarios/
+|       |-- ColetorMetricas.java
+|       `-- GeradorDeGrafos.java
+|-- dados/
+|   |-- entradas/
+|   `-- resultados/
+|       |-- experimento.csv
+|       |-- experimento_micro.csv
+|       `-- graficos/
+|           |-- kruskal/
+|           `-- micro/
+\end{lstlisting}
+
+Essa organização favorece tanto a manutenção do código quanto a reprodutibilidade dos testes, pois as instâncias geradas, os resultados numéricos e os gráficos finais permanecem separados da lógica de implementação. Em particular, a divisão entre experimento principal e microexperimento ajuda a distinguir duas perguntas analíticas diferentes: como a DSU se comporta dentro do Kruskal e como ela se comporta quando observada quase isoladamente.

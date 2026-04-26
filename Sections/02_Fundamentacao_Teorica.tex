@@ -1,0 +1,28 @@
+\section{Fundamentação Teórica}
+\label{sec:fundamentacao}
+
+\subsection{Disjoint Set Union e conectividade dinâmica}
+
+A estrutura DSU mantém uma partição de um conjunto finito de elementos em subconjuntos disjuntos. Inicialmente, cada elemento forma um conjunto unitário. Ao longo da execução, duas operações são suportadas: \textit{find(i)}, que retorna um representante do conjunto ao qual o elemento $i$ pertence, e \textit{union(i,j)}, que funde os conjuntos contendo $i$ e $j$ \cite{cormen2022}. Em sua representação mais comum, cada conjunto é modelado como uma árvore enraizada, na qual a raiz atua como representante.
+
+Sem heurísticas adicionais, a DSU pode produzir árvores muito desbalanceadas. Se as uniões forem realizadas de forma desfavorável, a estrutura se aproxima de uma cadeia, e a operação \textit{find} passa a exigir a travessia de vários ponteiros até a raiz. Nesse cenário, o custo no pior caso pode chegar a $O(n)$ por operação, o que compromete aplicações intensivas em consultas de conectividade.
+
+\subsection{Heurísticas de otimização}
+
+A primeira heurística considerada neste trabalho é o \textit{union by rank}. Nessa abordagem, a raiz da árvore de menor posto é anexada à raiz da árvore de maior posto. Quando os postos são iguais, uma das raízes é escolhida como nova representante e seu posto é incrementado. O efeito prático é limitar o crescimento da altura das árvores, produzindo custo $O(\log n)$ para as operações no pior caso \cite{cormen2022}.
+
+A segunda heurística é a compressão de caminho (\textit{path compression}). Durante a execução de \textit{find}, todos os vértices visitados no caminho até a raiz passam a apontar diretamente para o representante do conjunto. Esse achatamento reduz o custo das buscas futuras, pois evita percursos repetidos por caminhos longos.
+
+Quando as duas heurísticas são combinadas, obtém-se o resultado clássico de Tarjan: uma sequência de $m$ operações sobre $n$ elementos pode ser processada em $O(m \alpha(n))$, em que $\alpha(n)$ é a inversa da função de Ackermann \cite{tarjan1975}. Embora essa função seja tecnicamente não constante, seu crescimento é extremamente lento. Para qualquer entrada de tamanho realista, inclusive muito além das utilizadas neste trabalho, $\alpha(n)$ assume valores muito pequenos, o que explica por que a estrutura é frequentemente percebida como ``quase constante'' na prática.
+
+\subsection{Algoritmo de Kruskal}
+
+O algoritmo de Kruskal busca uma árvore geradora mínima em um grafo ponderado e conexo. Sua lógica é ordenar as arestas por peso crescente e percorrê-las nessa ordem, adicionando uma aresta somente quando seus extremos pertencem a componentes distintos. A decisão é, portanto, baseada em consultas de conectividade, o que torna a DSU parte central do custo do algoritmo \cite{kruskal1956,cormen2022}.
+
+Considerando $m$ arestas e $n$ vértices, a ordenação custa $O(m \log m)$. Depois disso, cada aresta demanda verificações de \textit{find} e, quando aceita, uma operação de \textit{union}. Logo, o comportamento da DSU afeta diretamente a fase de construção da solução. No caso de grafos desconexos, o procedimento não produz uma árvore geradora mínima completa, mas sim uma floresta geradora mínima, formada por uma árvore mínima em cada componente conexa.
+
+\subsection{Relação entre teoria e experimento}
+
+Do ponto de vista assintótico, espera-se que a versão ingênua piore rapidamente à medida que a quantidade de vértices cresce, pois sua estrutura interna tende a gerar percursos mais longos no vetor de pais. A variante com \textit{union by rank} deve reduzir esse crescimento, enquanto a variante de Tarjan tende a apresentar o melhor equilíbrio entre teoria e prática em instâncias maiores.
+
+Entretanto, o desempenho empírico não depende apenas da classe de complexidade. Custos constantes, profundidade de recursão, padrão de acessos à memória e características da entrada também influenciam o resultado final. Por isso, a comparação experimental é importante: ela permite observar não apenas qual abordagem é assintoticamente superior, mas em quais faixas de tamanho e em quais cenários essa vantagem se manifesta de forma mais nítida.

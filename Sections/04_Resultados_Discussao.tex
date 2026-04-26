@@ -1,0 +1,140 @@
+\section{Resultados e Discussão}
+\label{sec:resultados}
+
+As Figuras~\ref{fig:tempo-conexo} e \ref{fig:tempo-desconexo} apresentam os gráficos gerados a partir do experimento principal, comparando o tempo médio de execução entre as três variantes de DSU. Já as Figuras~\ref{fig:acessos-conexo} e \ref{fig:acessos-desconexo} mostram a evolução do número médio de acessos aos vetores internos da estrutura. Como os arquivos de imagem foram produzidos diretamente a partir dos CSVs finais do projeto, eles servem também como uma camada adicional de conferência dos valores discutidos no texto.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.9\textwidth]{Code/dados/resultados/graficos/kruskal/kruskal_principal_conexo.png}
+\caption{Tempo médio de execução em grafos conexos.}
+\label{fig:tempo-conexo}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.9\textwidth]{Code/dados/resultados/graficos/kruskal/kruskal_principal_desconexo.png}
+\caption{Tempo médio de execução em grafos desconexos.}
+\label{fig:tempo-desconexo}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.9\textwidth]{Code/dados/resultados/graficos/kruskal/kruskal_acessos_conexo.png}
+\caption{Acessos médios às estruturas internas em grafos conexos.}
+\label{fig:acessos-conexo}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.9\textwidth]{Code/dados/resultados/graficos/kruskal/kruskal_acessos_desconexo.png}
+\caption{Acessos médios às estruturas internas em grafos desconexos.}
+\label{fig:acessos-desconexo}
+\end{figure}
+
+\subsection{Análise dos tempos de execução}
+
+Em grafos conexos, a diferença entre as abordagens aumenta de forma nítida à medida que o tamanho da entrada cresce. Para $n=10.000$, a versão ingênua atingiu média de 129,752 ms, enquanto a variante com \textit{union by rank} ficou em 8,990 ms e a variante de Tarjan em 8,471 ms. Isso representa um ganho aproximado de 14,4 vezes para \textit{rank} e 15,3 vezes para Tarjan em relação à implementação ingênua. O comportamento observado está de acordo com a expectativa teórica: a organização estrutural das árvores internas evita o crescimento excessivo do custo das buscas.
+
+Nos grafos desconexos, a diferença entre as versões também se manteve expressiva, ainda que com pequenas oscilações entre \textit{rank} e Tarjan em alguns tamanhos intermediários. Para $n=10.000$, a versão ingênua registrou média de 80,501 ms, contra 10,143 ms na variante \textit{rank} e 11,025 ms na variante de Tarjan. O fato de Tarjan não dominar em todos os pontos do gráfico não invalida sua superioridade assintótica; em entradas moderadas, custos constantes adicionais e o padrão específico das chamadas recursivas podem influenciar o tempo total.
+
+\begin{table}[ht]
+\centering
+\caption{Tempo médio de execução no experimento principal.}
+\label{tab:tempos-principais}
+\begin{tabularx}{\linewidth}{l l C C C}
+\toprule
+Tipo & DSU & $n=1000$ & $n=5000$ & $n=10000$ \\
+\midrule
+Conexo & Naive & 3,335 & 35,848 & 129,752 \\
+Conexo & Rank & 2,209 & 5,494 & 8,990 \\
+Conexo & Tarjan & 1,353 & 4,730 & 8,471 \\
+Desconexo & Naive & 2,294 & 26,901 & 80,501 \\
+Desconexo & Rank & 2,247 & 6,431 & 10,143 \\
+Desconexo & Tarjan & 1,660 & 5,068 & 11,025 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Análise dos acessos à memória}
+
+Os gráficos de acessos internos ajudam a explicar melhor o comportamento das estruturas. A versão ingênua apresenta crescimento muito mais acentuado do número de acessos ao vetor \texttt{pai}. Em grafos conexos com $n=10.000$, a média chegou a 82.907.228 acessos, enquanto \textit{rank} e Tarjan ficaram, respectivamente, em 199.627 e 211.992. Em grafos desconexos, o mesmo padrão se repete: 47.994.358 acessos na versão ingênua, contra 228.953 na versão \textit{rank} e 239.064 na versão de Tarjan.
+
+Um aspecto interessante é que a versão de Tarjan, embora execute mais chamadas de \textit{find} e mais escritas no vetor de pais por causa da compressão de caminho, ainda se mantém próxima ou superior à variante \textit{rank} em boa parte dos cenários. Isso ocorre porque a compressão reorganiza a estrutura para favorecer as consultas seguintes, diluindo o custo ao longo da sequência de operações. Em outras palavras, ela pode exigir algum trabalho extra local, mas reduz o custo acumulado da execução.
+
+\begin{table}[ht]
+\centering
+\caption{Acessos médios às estruturas internas no experimento principal.}
+\label{tab:acessos-principais}
+\begin{tabularx}{\linewidth}{l l C C C}
+\toprule
+Tipo & DSU & $n=1000$ & $n=5000$ & $n=10000$ \\
+\midrule
+Conexo & Naive & 686.788 & 20.698.536 & 82.907.228 \\
+Conexo & Rank & 18.838 & 105.155 & 199.627 \\
+Conexo & Tarjan & 20.013 & 106.204 & 211.992 \\
+Desconexo & Naive & 487.339 & 12.717.684 & 47.994.358 \\
+Desconexo & Rank & 21.903 & 113.052 & 228.953 \\
+Desconexo & Tarjan & 23.882 & 119.375 & 239.064 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Microexperimento controlado}
+
+O arquivo \texttt{experimento\_micro.csv} adiciona uma camada importante de interpretação aos resultados do Kruskal. Nesse cenário, a DSU é observada quase de forma isolada em uma estrutura propositalmente desfavorável, construída como cadeia. A Figura~\ref{fig:micro-tempo} mostra que, nessa condição, a diferença entre as variantes fica ainda mais evidente.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.9\textwidth]{Code/dados/resultados/graficos/micro/micro_cadeia_tempo.png}
+\caption{Tempo médio no microexperimento de cadeia com buscas repetidas.}
+\label{fig:micro-tempo}
+\end{figure}
+
+Para $n=10.000$, a versão ingênua atingiu média de 22,805 ms, enquanto a variante \textit{rank} ficou em 0,075 ms e a variante de Tarjan em 0,066 ms. Isso representa ganhos de aproximadamente 305 vezes e 344 vezes, respectivamente, quando comparados à implementação básica. O microexperimento reforça a interpretação de que, no teste principal com Kruskal, parte da proximidade entre \textit{rank} e Tarjan decorre do custo compartilhado da ordenação das arestas e de outras etapas do fluxo experimental, e não de ausência de vantagem estrutural da compressão de caminho.
+
+A Tabela~\ref{tab:micro-resumo} resume o comportamento do cenário controlado em três pontos da escala. O custo por \textit{find}, estimado por \texttt{total\_acessos / num\_finds}, deixa claro como a versão ingênua cresce quase linearmente, enquanto as abordagens otimizadas preservam custos muito menores.
+
+\begin{table}[ht]
+\centering
+\caption{Resumo do microexperimento controlado.}
+\label{tab:micro-resumo}
+\begin{tabularx}{\linewidth}{l C C C}
+\toprule
+DSU & $n=1000$ (ms) & $n=10000$ (ms) & acessos/\textit{find} em $n=10000$ \\
+\midrule
+Naive & 2,371 & 22,805 & 10.004,00 \\
+Rank & 0,032 & 0,075 & 21,00 \\
+Tarjan & 0,031 & 0,066 & 27,00 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Discussão crítica}
+
+Os resultados confirmam três pontos centrais. Primeiro, a implementação ingênua se torna progressivamente menos adequada conforme o tamanho do grafo cresce. Mesmo em grafos esparsos, a ausência de heurísticas faz o custo aumentar rapidamente, o que se evidencia tanto no tempo quanto no número de acessos internos.
+
+Segundo, a heurística de \textit{union by rank} já produz um salto importante de desempenho. Isso mostra que parte relevante do problema está na altura das árvores, e que o simples balanceamento por posto é suficiente para eliminar boa parte das degenerações observadas na versão básica.
+
+Terceiro, a combinação de \textit{union by rank} com \textit{path compression} fornece o comportamento mais robusto em entradas maiores. Embora a vantagem sobre \textit{rank} não seja uniforme em todos os cenários, a variante de Tarjan manteve desempenho competitivo em toda a faixa avaliada e se destacou particularmente nos grafos conexos a partir de $n=1000$. Essa evidência é coerente com a literatura, segundo a qual a complexidade amortizada $O(\alpha(n))$ se manifesta sobretudo em sequências longas de operações \cite{tarjan1975,cormen2022}.
+
+A Tabela~\ref{tab:maior-instancia} resume os resultados médios da maior instância analisada, destacando a diferença prática entre as abordagens.
+
+\begin{table}[ht]
+\centering
+\caption{Resumo das médias na maior instância testada ($n=10.000$, $m=50.000$).}
+\label{tab:maior-instancia}
+\begin{tabularx}{\linewidth}{l l C C}
+\toprule
+Tipo de grafo & DSU & Tempo médio (ms) & Acessos médios \\
+\midrule
+Conexo & Naive & 129,752 & 82.907.228 \\
+Conexo & Rank & 8,990 & 199.627 \\
+Conexo & Tarjan & 8,471 & 211.992 \\
+Desconexo & Naive & 80,501 & 47.994.358 \\
+Desconexo & Rank & 10,143 & 228.953 \\
+Desconexo & Tarjan & 11,025 & 239.064 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Por fim, vale registrar uma limitação metodológica: o tempo de execução medido engloba não apenas as operações internas da DSU, mas também a ordenação das arestas e a reinicialização da estrutura. Ainda assim, como todas as variantes foram submetidas exatamente ao mesmo fluxo experimental, a comparação entre elas permanece válida e informativa.
